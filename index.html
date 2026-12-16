@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salute Luca">
+<meta name="theme-color" content="#1f3a52">
+<title>Salute Luca — Tracker Capelli &amp; Fisico</title>
+<style>
+  :root {
+    --navy: #1f3a52;
+    --teal: #2e5266;
+    --green: #2c4c3b;
+    --green-soft: #d4edda;
+    --green-text: #155724;
+    --amber-soft: #fff3cd;
+    --amber-text: #856404;
+    --red-soft: #f8d7da;
+    --red-text: #721c24;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff;
+    padding: 16px 18px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+  header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 3px 0 0; font-size: 0.8rem; opacity: 0.88; }
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 62px;
+    z-index: 15;
+  }
+  .date-bar button {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .date-bar input[type="date"] {
+    flex: 1;
+    font-size: 1rem;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text);
+    background: #f8fafc;
+  }
+  .container { max-width: 780px; margin: 14px auto; padding: 0 14px; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+  .badge-ok { color: var(--green-text); }
+  .badge-mid { color: var(--amber-text); }
+  .badge-no { color: var(--red-text); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title.hair { color: var(--navy); }
+  .card-title.phys { color: var(--green); }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .item-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .item-info .name { font-weight: 600; font-size: 0.95rem; }
+  .item-info .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .tri-toggle { display: flex; gap: 6px; flex-shrink: 0; }
+  .tri-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 8px;
+    min-width: 40px;
+    height: 38px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tri-btn.active-ok { background: var(--green-soft); color: var(--green-text); border-color: #8fd19e; }
+  .tri-btn.active-no { background: var(--red-soft); color: var(--red-text); border-color: #f1aeb5; }
+  .tri-btn.active-na { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .num-field {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .num-field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .num-field input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea, select, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .summary-table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 640px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    text-align: center;
+  }
+  th { background: var(--navy); color: #fff; font-weight: 700; }
+  th.phys-th { background: var(--green); }
+  td:first-child, th:first-child { text-align: left; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.total-row td { background: var(--navy); color: #fff; font-weight: 700; }
+
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: var(--text);
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .btn-danger {
+    background: var(--red-soft);
+    color: var(--red-text);
+    border: 1px solid #f1aeb5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 30;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.bottom-nav button {
+    background: none;
+    border: none;
+    padding: 10px 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  nav.bottom-nav button.active {
+    color: var(--navy);
+    border-top: 3px solid var(--navy);
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Salute Luca — Tracker Capelli &amp; Fisico</h1>
+  <p>Periodo 16/12/2026 – 31/12/2027 • Salvataggio locale su iPhone</p>
+</header>
+
+<div class="date-bar">
+  <button id="prevDayBtn" aria-label="Giorno precedente">&lt;</button>
+  <input type="date" id="datePicker" min="2026-12-16" max="2027-12-31">
+  <button id="nextDayBtn" aria-label="Giorno successivo">&gt;</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: OGGI -->
+  <section id="tab-today">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">Indice Capelli</div>
+        <div class="val" id="kpiHair">Da compilare</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Indice Fisico</div>
+        <div class="val" id="kpiPhys">Riposo</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title hair">
+        <span>Protocollo Cura Capelli</span>
+        <span style="font-size:0.75rem;color:#64748b;">✓ Fatto • ✗ Saltato • - No</span>
+      </div>
+      <div id="hairChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title phys">
+        <span>Attività Fisica Giornaliera</span>
+        <span style="font-size:0.75rem;color:#64748b;">Valori numerici</span>
+      </div>
+      <div class="num-grid">
+        <div class="num-field">
+          <label for="inpPushups">Flessioni (n° rip.)</label>
+          <input type="number" inputmode="numeric" min="0" step="1" id="inpPushups" placeholder="0">
+        </div>
+        <div class="num-field">
+          <label for="inpAbs">Addominali (n° rip.)</label>
+          <input type="number" inputmode="numeric" min="0" step="1" id="inpAbs" placeholder="0">
+        </div>
+        <div class="num-field">
+          <label for="inpWallSit">Muro 90° (secondi)</label>
+          <input type="number" inputmode="numeric" min="0" step="1" id="inpWallSit" placeholder="0">
+        </div>
+        <div class="num-field">
+          <label for="inpRun">Corsa (minuti)</label>
+          <input type="number" inputmode="numeric" min="0" step="1" id="inpRun" placeholder="0">
+        </div>
+        <div class="num-field" style="grid-column: span 2;">
+          <label for="inpMtb">Km in MTB (km)</label>
+          <input type="number" inputmode="decimal" min="0" step="0.1" id="inpMtb" placeholder="0.0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Note / Sintomi Cute / Sensazioni</span></div>
+      <textarea id="inpNotes" rows="2" placeholder="Es. cute tranquilla dopo doccia, uscita MTB, ecc."></textarea>
+    </div>
+  </section>
+
+  <!-- TAB 2: RIEPILOGO -->
+  <section id="tab-summary" class="hidden">
+    <div class="card">
+      <div class="card-title hair"><span>Riepilogo Mensile Automatico</span></div>
+      <div class="summary-table-wrap">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>Mese</th>
+              <th>GG</th>
+              <th>Fina</th>
+              <th>Minox</th>
+              <th>K-Max</th>
+              <th>Mass. 10'</th>
+              <th>Indice Capelli</th>
+              <th class="phys-th">GG Attivi</th>
+              <th class="phys-th">Fless.</th>
+              <th class="phys-th">Addom.</th>
+              <th class="phys-th">Muro (s)</th>
+              <th class="phys-th">Corsa (m)</th>
+              <th class="phys-th">MTB (km)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXPORT & BACKUP -->
+  <section id="tab-export" class="hidden">
+    <div class="card">
+      <div class="card-title hair"><span>Esporta per Excel / Backup</span></div>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
+        Esporta tutti i dati inseriti in formato <strong>CSV (compatibile con Excel, separatore punto e virgola)</strong> oppure scarica un <strong>backup JSON</strong> per trasferirlo o ripristinarlo.
+      </p>
+      <button class="btn-primary" id="exportCsvBtn">Esporta Registro in CSV (per Excel)</button>
+      <button class="btn-secondary" id="exportJsonBtn">Scarica Backup Completo (.json)</button>
+      <button class="btn-secondary" id="importJsonTriggerBtn">Ripristina da Backup (.json)</button>
+      <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden">
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Come installare su iPhone</span></div>
+      <ol style="font-size:0.86rem;color:var(--muted);padding-left:18px;margin:0;line-height:1.5;">
+        <li>Apri questo file <code>salute_luca_app.html</code> sul PC o caricalo su un hosting/server locale o Google Drive/GitHub Pages e aprilo con <strong>Safari</strong> su iPhone.</li>
+        <li>Tocca l'icona <strong>Condividi</strong> in basso in Safari.</li>
+        <li>Seleziona <strong>Aggiungi alla schermata Home</strong>.</li>
+        <li>I dati restano salvati in locale sul dispositivo; fai periodicamente un export CSV/JSON per aggiornarli su Excel.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title badge-no"><span>Zona Attenzione</span></div>
+      <button class="btn-danger" id="clearAllBtn">Cancella tutti i dati salvati</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">Salvato</div>
+
+<nav class="bottom-nav">
+  <button id="navToday" class="active">Oggi</button>
+  <button id="navSummary">Riepilogo</button>
+  <button id="navExport">Export / Info</button>
+</nav>
+
+<script>
+const START_DATE = "2026-12-16";
+const END_DATE = "2027-12-31";
+const STORAGE_KEY = "salute_luca_tracker_v1";
+
+const HAIR_ITEMS = [
+  { key: "fina", label: "Finasteride 1mg", sub: "Ore 08:00 • Orale" },
+  { key: "wash", label: "Lavaggio + Phon", sub: "Post-doccia • Asciugatura radici" },
+  { key: "kmax", label: "K-Max Rame Peptidi", sub: "Sera • Lozione lenitiva/antiossidante" },
+  { key: "minox", label: "Minoxidil 1,25mg", sub: "Ore 22:00 • Orale" },
+  { key: "massage", label: "Massaggio 10'", sub: "Ore 22:30 • Cuoio capelluto" },
+  { key: "supp", label: "Integratore", sub: "Opzionale • Post-esami 18/12/2026" }
+];
+
+const MONTHS_IT = [
+  "", "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
+];
+const DAYS_IT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+
+function generateAllDates() {
+  const arr = [];
+  let cur = new Date(START_DATE + "T00:00:00");
+  const end = new Date(END_DATE + "T00:00:00");
+  while (cur <= end) {
+    const iso = cur.toISOString().slice(0, 10);
+    arr.push(iso);
+    cur.setDate(cur.getDate() + 1);
+  }
+  return arr;
+}
+
+const ALL_DATES = generateAllDates();
+
+function loadStore() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveStore(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let store = loadStore();
+
+function getDefaultDate() {
+  const nowIso = new Date().toISOString().slice(0, 10);
+  if (nowIso < START_DATE) return START_DATE;
+  if (nowIso > END_DATE) return END_DATE;
+  return nowIso;
+}
+
+let currentDate = getDefaultDate();
+const datePicker = document.getElementById("datePicker");
+datePicker.value = currentDate;
+
+function showToast(msg = "Salvato") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1300);
+}
+
+function getDayRecord(iso) {
+  if (!store[iso]) {
+    store[iso] = {
+      fina: "", wash: "", kmax: "", minox: "", massage: "", supp: "",
+      pushups: "", abs: "", wallsit: "", run: "", mtb: "", notes: ""
+    };
+  }
+  return store[iso];
+}
+
+function computeHairIndex(rec) {
+  const f = rec.fina === "✓";
+  const m = rec.minox === "✓";
+  if (f && m) return { text: "Completa", cls: "badge-ok" };
+  if (f || m) return { text: "Parziale", cls: "badge-mid" };
+  if (rec.fina === "✗" || rec.minox === "✗") return { text: "Saltata", cls: "badge-no" };
+  return { text: "Da compilare", cls: "" };
+}
+
+function computePhysIndex(rec) {
+  const vals = [rec.pushups, rec.abs, rec.wallsit, rec.run, rec.mtb].map(v => parseFloat(v) || 0);
+  const done = vals.filter(v => v > 0).length;
+  if (done === 5) return { text: "Completo (5/5)", cls: "badge-ok" };
+  if (done > 0) return { text: `Attivo (${done}/5)`, cls: "badge-mid" };
+  return { text: "Riposo", cls: "" };
+}
+
+function renderHairChecklist() {
+  const rec = getDayRecord(currentDate);
+  const wrap = document.getElementById("hairChecklist");
+  wrap.innerHTML = "";
+
+  HAIR_ITEMS.forEach(item => {
+    const val = rec[item.key] || "";
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+    info.innerHTML = `<div class="name">${item.label}</div><div class="sub">${item.sub}</div>`;
+
+    const toggle = document.createElement("div");
+    toggle.className = "tri-toggle";
+
+    ["✓", "✗", "-"].forEach(sym => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tri-btn";
+      btn.textContent = sym;
+      if (val === sym) {
+        if (sym === "✓") btn.classList.add("active-ok");
+        else if (sym === "✗") btn.classList.add("active-no");
+        else btn.classList.add("active-na");
+      }
+      btn.addEventListener("click", () => {
+        rec[item.key] = (rec[item.key] === sym) ? "" : sym;
+        saveStore(store);
+        renderHairChecklist();
+        updateKpis();
+        showToast("Aggiornato");
+      });
+      toggle.appendChild(btn);
+    });
+
+    row.appendChild(info);
+    row.appendChild(toggle);
+    wrap.appendChild(row);
+  });
+}
+
+function updateKpis() {
+  const rec = getDayRecord(currentDate);
+  const h = computeHairIndex(rec);
+  const p = computePhysIndex(rec);
+
+  const kpiH = document.getElementById("kpiHair");
+  kpiH.textContent = h.text;
+  kpiH.className = "val " + h.cls;
+
+  const kpiP = document.getElementById("kpiPhys");
+  kpiP.textContent = p.text;
+  kpiP.className = "val " + p.cls;
+}
+
+function renderDayForm() {
+  const rec = getDayRecord(currentDate);
+  renderHairChecklist();
+  document.getElementById("inpPushups").value = rec.pushups;
+  document.getElementById("inpAbs").value = rec.abs;
+  document.getElementById("inpWallSit").value = rec.wallsit;
+  document.getElementById("inpRun").value = rec.run;
+  document.getElementById("inpMtb").value = rec.mtb;
+  document.getElementById("inpNotes").value = rec.notes;
+  updateKpis();
+}
+
+["inpPushups", "inpAbs", "inpWallSit", "inpRun", "inpMtb", "inpNotes"].forEach(id => {
+  const mapKey = {
+    inpPushups: "pushups",
+    inpAbs: "abs",
+    inpWallSit: "wallsit",
+    inpRun: "run",
+    inpMtb: "mtb",
+    inpNotes: "notes"
+  };
+  document.getElementById(id).addEventListener("input", (e) => {
+    const rec = getDayRecord(currentDate);
+    rec[mapKey[id]] = e.target.value;
+    saveStore(store);
+    updateKpis();
+  });
+});
+
+function shiftDate(deltaDays) {
+  const d = new Date(currentDate + "T00:00:00");
+  d.setDate(d.getDate() + deltaDays);
+  const iso = d.toISOString().slice(0, 10);
+  if (iso >= START_DATE && iso <= END_DATE) {
+    currentDate = iso;
+    datePicker.value = iso;
+    renderDayForm();
+  }
+}
+
+document.getElementById("prevDayBtn").addEventListener("click", () => shiftDate(-1));
+document.getElementById("nextDayBtn").addEventListener("click", () => shiftDate(1));
+datePicker.addEventListener("change", (e) => {
+  if (e.target.value >= START_DATE && e.target.value <= END_DATE) {
+    currentDate = e.target.value;
+    renderDayForm();
+  }
+});
+
+function renderSummary() {
+  const months = [];
+  for (let m = 12; m <= 12; m++) months.push([2026, m]);
+  for (let m = 1; m <= 12; m++) months.push([2027, m]);
+
+  const tbody = document.getElementById("summaryBody");
+  tbody.innerHTML = "";
+
+  let totDays = 0, totFina = 0, totMinox = 0, totKmax = 0, totMass = 0;
+  let totActive = 0, totPush = 0, totAbs = 0, totWall = 0, totRun = 0, totMtb = 0;
+
+  months.forEach(([y, m]) => {
+    const prefix = `${y}-${String(m).padStart(2, "0")}`;
+    const mDates = ALL_DATES.filter(d => d.startsWith(prefix));
+    let fina = 0, minox = 0, kmax = 0, mass = 0, active = 0;
+    let push = 0, abs = 0, wall = 0, run = 0, mtb = 0;
+
+    mDates.forEach(d => {
+      const r = store[d] || {};
+      if (r.fina === "✓") fina++;
+      if (r.minox === "✓") minox++;
+      if (r.kmax === "✓") kmax++;
+      if (r.massage === "✓") mass++;
+
+      const pVal = parseFloat(r.pushups) || 0;
+      const aVal = parseFloat(r.abs) || 0;
+      const wVal = parseFloat(r.wallsit) || 0;
+      const rVal = parseFloat(r.run) || 0;
+      const bVal = parseFloat(r.mtb) || 0;
+
+      if (pVal + aVal + wVal + rVal + bVal > 0) active++;
+      push += pVal; abs += aVal; wall += wVal; run += rVal; mtb += bVal;
+    });
+
+    const pct = mDates.length ? (((fina + minox) / (mDates.length * 2)) * 100).toFixed(1) + "%" : "0.0%";
+
+    totDays += mDates.length; totFina += fina; totMinox += minox; totKmax += kmax; totMass += mass;
+    totActive += active; totPush += push; totAbs += abs; totWall += wall; totRun += run; totMtb += mtb;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${MONTHS_IT[m]} ${y}</td>
+      <td>${mDates.length}</td>
+      <td>${fina}</td>
+      <td>${minox}</td>
+      <td>${kmax}</td>
+      <td>${mass}</td>
+      <td>${pct}</td>
+      <td>${active}</td>
+      <td>${push}</td>
+      <td>${abs}</td>
+      <td>${wall}</td>
+      <td>${run}</td>
+      <td>${mtb.toFixed(1)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const totPct = totDays ? (((totFina + totMinox) / (totDays * 2)) * 100).toFixed(1) + "%" : "0.0%";
+  const totTr = document.createElement("tr");
+  totTr.className = "total-row";
+  totTr.innerHTML = `
+    <td>TOTALE</td>
+    <td>${totDays}</td>
+    <td>${totFina}</td>
+    <td>${totMinox}</td>
+    <td>${totKmax}</td>
+    <td>${totMass}</td>
+    <td>${totPct}</td>
+    <td>${totActive}</td>
+    <td>${totPush}</td>
+    <td>${totAbs}</td>
+    <td>${totWall}</td>
+    <td>${totRun}</td>
+    <td>${totMtb.toFixed(1)}</td>
+  `;
+  tbody.appendChild(totTr);
+}
+
+// Tabs navigation
+const tabs = {
+  today: { el: document.getElementById("tab-today"), nav: document.getElementById("navToday") },
+  summary: { el: document.getElementById("tab-summary"), nav: document.getElementById("navSummary") },
+  export: { el: document.getElementById("tab-export"), nav: document.getElementById("navExport") }
+};
+
+function switchTab(name) {
+  Object.keys(tabs).forEach(k => {
+    tabs[k].el.classList.toggle("hidden", k !== name);
+    tabs[k].nav.classList.toggle("active", k === name);
+  });
+  if (name === "summary") renderSummary();
+}
+
+document.getElementById("navToday").addEventListener("click", () => switchTab("today"));
+document.getElementById("navSummary").addEventListener("click", () => switchTab("summary"));
+document.getElementById("navExport").addEventListener("click", () => switchTab("export"));
+
+// Export CSV (semicolon separated for Italian Excel)
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const headers = [
+    "Data", "Giorno", "Mese",
+    "Finasteride 1mg (08:00)", "Lavaggio + Phon (Post-doccia)",
+    "K-Max Rame Peptidi (Sera)", "Minoxidil 1,25mg (22:00)",
+    "Massaggio 10' (22:30)", "Integratore (Opzionale)",
+    "Indice Capelli", "Flessioni", "Addominali",
+    "Muro 90° (secondi)", "Corsa (minuti)", "Km in MTB",
+    "Indice Fisico", "Note"
+  ];
+  const lines = [headers.join(";")];
+
+  ALL_DATES.forEach(iso => {
+    const r = store[iso] || {};
+    const dt = new Date(iso + "T00:00:00");
+    const [y, m, d] = iso.split("-");
+    const dataIt = `${d}/${m}/${y}`;
+    const dayName = DAYS_IT[dt.getDay()];
+    const monthName = `${MONTHS_IT[parseInt(m, 10)]} ${y}`;
+    const hIdx = computeHairIndex(r).text;
+    const pIdx = computePhysIndex(r).text;
+    const safeNote = (r.notes || "").replace(/;/g, ",").replace(/?
+/g, " ");
+    const mtbFormatted = r.mtb !== "" && r.mtb !== undefined ? String(r.mtb).replace(".", ",") : "";
+
+    const row = [
+      dataIt, dayName, monthName,
+      r.fina || "", r.wash || "", r.kmax || "", r.minox || "",
+      r.massage || "", r.supp || "", hIdx,
+      r.pushups || "", r.abs || "", r.wallsit || "", r.run || "",
+      mtbFormatted, pIdx, safeNote
+    ];
+    lines.push(row.join(";"));
+  });
+
+  const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Salute_Luca_Export_${currentDate}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("CSV esportato");
+});
+
+// Backup JSON
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Salute_Luca_Backup_${currentDate}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup JSON scaricato");
+});
+
+const fileInput = document.getElementById("importJsonFile");
+document.getElementById("importJsonTriggerBtn").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (typeof parsed === "object" && parsed !== null) {
+        store = parsed;
+        saveStore(store);
+        renderDayForm();
+        showToast("Dati ripristinati");
+      }
+    } catch (err) {
+      alert("File JSON non valido.");
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("clearAllBtn").addEventListener("click", () => {
+  if (confirm("Vuoi davvero cancellare tutti i dati inseriti nell'app?")) {
+    store = {};
+    saveStore(store);
+    renderDayForm();
+    showToast("Dati cancellati");
+  }
+});
+
+renderDayForm();
+</script>
+</body>
+</html>
