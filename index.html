@@ -36,24 +36,25 @@
   header {
     background: linear-gradient(135deg, var(--navy), var(--teal));
     color: #fff;
-    padding: 16px 18px 14px;
+    padding: 14px 16px 12px;
     position: sticky;
     top: 0;
     z-index: 20;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
   }
-  header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
-  header p { margin: 3px 0 0; font-size: 0.8rem; opacity: 0.88; }
+  header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  header p { margin: 3px 0 0; font-size: 0.78rem; opacity: 0.9; }
+
   .date-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     background: var(--card);
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--border);
     position: sticky;
-    top: 62px;
+    top: 56px;
     z-index: 15;
   }
   .date-bar button {
@@ -61,37 +62,38 @@
     color: #fff;
     border: none;
     border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.9rem;
-    font-weight: 600;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
     cursor: pointer;
   }
   .date-bar input[type="date"] {
     flex: 1;
-    font-size: 1rem;
+    font-size: 0.98rem;
     padding: 7px 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
     text-align: center;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text);
     background: #f8fafc;
   }
-  .container { max-width: 780px; margin: 14px auto; padding: 0 14px; }
+
+  .container { max-width: 820px; margin: 12px auto; padding: 0 12px; }
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .kpi {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
-  .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-  .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+  .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .kpi .val { font-size: 1.08rem; font-weight: 800; margin-top: 3px; }
   .badge-ok { color: var(--green-text); }
   .badge-mid { color: var(--amber-text); }
   .badge-no { color: var(--red-text); }
@@ -100,14 +102,14 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
   .card-title {
     font-size: 0.95rem;
     font-weight: 700;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -119,23 +121,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 0;
+    gap: 8px;
+    padding: 9px 0;
     border-bottom: 1px solid #e2e8f0;
   }
   .item-row:last-child { border-bottom: none; padding-bottom: 2px; }
-  .item-info .name { font-weight: 600; font-size: 0.95rem; }
-  .item-info .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .item-info .name { font-weight: 600; font-size: 0.92rem; }
+  .item-info .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-  .tri-toggle { display: flex; gap: 6px; flex-shrink: 0; }
+  .tri-toggle { display: flex; gap: 5px; flex-shrink: 0; }
   .tri-btn {
     border: 1px solid var(--border);
     background: #f8fafc;
     color: var(--text);
     border-radius: 8px;
-    min-width: 40px;
-    height: 38px;
-    font-size: 1rem;
+    min-width: 38px;
+    height: 36px;
+    font-size: 0.98rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -143,40 +145,63 @@
   .tri-btn.active-no { background: var(--red-soft); color: var(--red-text); border-color: #f1aeb5; }
   .tri-btn.active-na { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
 
-  .num-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+  .phys-row {
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
   }
-  .num-field {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
+  .phys-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .phys-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
   }
-  .num-field label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--muted);
-    margin-bottom: 4px;
+  .phys-label { font-weight: 700; font-size: 0.9rem; }
+  .phys-unit { font-size: 0.76rem; color: var(--muted); }
+  .phys-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
-  .num-field input {
-    width: 100%;
-    border: 1px solid #cbd5e1;
+  .phys-controls input {
+    width: 92px;
+    border: 1px solid #94a3b8;
     border-radius: 8px;
-    padding: 8px;
-    font-size: 1rem;
+    padding: 6px 8px;
+    font-size: 0.96rem;
     font-weight: 700;
+    text-align: center;
     background: #fff;
     color: var(--text);
   }
-  textarea, select, input[type="text"] {
+  .step-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-btn.add {
+    background: #e6f0ec;
+    border-color: #9ec5b0;
+    color: var(--green);
+  }
+  .step-btn.reset {
+    background: #f1f5f9;
+    color: var(--muted);
+  }
+
+  textarea {
     width: 100%;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     font-family: inherit;
     background: #fff;
     color: var(--text);
@@ -186,12 +211,12 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
-    min-width: 640px;
+    font-size: 0.8rem;
+    min-width: 660px;
   }
   th, td {
     border: 1px solid var(--border);
-    padding: 7px 8px;
+    padding: 6px 7px;
     text-align: center;
   }
   th { background: var(--navy); color: #fff; font-weight: 700; }
@@ -285,13 +310,13 @@
 
 <header>
   <h1>Salute Luca — Tracker Capelli &amp; Fisico</h1>
-  <p>Periodo 16/12/2026 – 31/12/2027 • Salvataggio locale su iPhone</p>
+  <p>Stesse colonne del file Excel • Spunta step + aggiunta serie/step rapidi</p>
 </header>
 
 <div class="date-bar">
-  <button id="prevDayBtn" aria-label="Giorno precedente">&lt;</button>
+  <button id="prevDayBtn" type="button" aria-label="Giorno precedente">&lt;</button>
   <input type="date" id="datePicker" min="2026-12-16" max="2027-12-31">
-  <button id="nextDayBtn" aria-label="Giorno successivo">&gt;</button>
+  <button id="nextDayBtn" type="button" aria-label="Giorno successivo">&gt;</button>
 </div>
 
 <div class="container">
@@ -310,44 +335,23 @@
 
     <div class="card">
       <div class="card-title hair">
-        <span>Protocollo Cura Capelli</span>
-        <span style="font-size:0.75rem;color:#64748b;">✓ Fatto • ✗ Saltato • - No</span>
+        <span>Protocollo Cura Capelli (Col. D–I)</span>
+        <span style="font-size:0.74rem;color:#64748b;">✓ Fatto • ✗ Saltato • - No</span>
       </div>
       <div id="hairChecklist"></div>
     </div>
 
     <div class="card">
       <div class="card-title phys">
-        <span>Attività Fisica Giornaliera</span>
-        <span style="font-size:0.75rem;color:#64748b;">Valori numerici</span>
+        <span>Attività Fisica Giornaliera (Col. K–O)</span>
+        <span style="font-size:0.74rem;color:#64748b;">Scrivi o somma singoli step</span>
       </div>
-      <div class="num-grid">
-        <div class="num-field">
-          <label for="inpPushups">Flessioni (n° rip.)</label>
-          <input type="number" inputmode="numeric" min="0" step="1" id="inpPushups" placeholder="0">
-        </div>
-        <div class="num-field">
-          <label for="inpAbs">Addominali (n° rip.)</label>
-          <input type="number" inputmode="numeric" min="0" step="1" id="inpAbs" placeholder="0">
-        </div>
-        <div class="num-field">
-          <label for="inpWallSit">Muro 90° (secondi)</label>
-          <input type="number" inputmode="numeric" min="0" step="1" id="inpWallSit" placeholder="0">
-        </div>
-        <div class="num-field">
-          <label for="inpRun">Corsa (minuti)</label>
-          <input type="number" inputmode="numeric" min="0" step="1" id="inpRun" placeholder="0">
-        </div>
-        <div class="num-field" style="grid-column: span 2;">
-          <label for="inpMtb">Km in MTB (km)</label>
-          <input type="number" inputmode="decimal" min="0" step="0.1" id="inpMtb" placeholder="0.0">
-        </div>
-      </div>
+      <div id="physRows"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Note / Sintomi Cute / Sensazioni</span></div>
-      <textarea id="inpNotes" rows="2" placeholder="Es. cute tranquilla dopo doccia, uscita MTB, ecc."></textarea>
+      <div class="card-title"><span>Note / Sintomi Cute / Sensazioni (Col. Q)</span></div>
+      <textarea id="inpNotes" rows="2" placeholder="Es. cute tranquilla post-doccia, serie flessioni, uscita MTB..."></textarea>
     </div>
   </section>
 
@@ -384,28 +388,27 @@
   <section id="tab-export" class="hidden">
     <div class="card">
       <div class="card-title hair"><span>Esporta per Excel / Backup</span></div>
-      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-        Esporta tutti i dati inseriti in formato <strong>CSV (compatibile con Excel, separatore punto e virgola)</strong> oppure scarica un <strong>backup JSON</strong> per trasferirlo o ripristinarlo.
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">
+        Esporta tutti i dati in <strong>CSV (separatore punto e virgola, pronto per Excel)</strong> oppure scarica/ripristina un <strong>backup JSON</strong>.
       </p>
-      <button class="btn-primary" id="exportCsvBtn">Esporta Registro in CSV (per Excel)</button>
-      <button class="btn-secondary" id="exportJsonBtn">Scarica Backup Completo (.json)</button>
-      <button class="btn-secondary" id="importJsonTriggerBtn">Ripristina da Backup (.json)</button>
+      <button class="btn-primary" type="button" id="exportCsvBtn">Esporta Registro in CSV (per Excel)</button>
+      <button class="btn-secondary" type="button" id="exportJsonBtn">Scarica Backup Completo (.json)</button>
+      <button class="btn-secondary" type="button" id="importJsonTriggerBtn">Ripristina da Backup (.json)</button>
       <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden">
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Come installare su iPhone</span></div>
-      <ol style="font-size:0.86rem;color:var(--muted);padding-left:18px;margin:0;line-height:1.5;">
-        <li>Apri questo file <code>salute_luca_app.html</code> sul PC o caricalo su un hosting/server locale o Google Drive/GitHub Pages e aprilo con <strong>Safari</strong> su iPhone.</li>
-        <li>Tocca l'icona <strong>Condividi</strong> in basso in Safari.</li>
-        <li>Seleziona <strong>Aggiungi alla schermata Home</strong>.</li>
-        <li>I dati restano salvati in locale sul dispositivo; fai periodicamente un export CSV/JSON per aggiornarli su Excel.</li>
+      <div class="card-title"><span>Installazione su iPhone</span></div>
+      <ol style="font-size:0.85rem;color:var(--muted);padding-left:18px;margin:0;line-height:1.5;">
+        <li>Apri il link GitHub Pages in <strong>Safari</strong> su iPhone.</li>
+        <li>Tocca <strong>Condividi</strong> → <strong>Aggiungi alla schermata Home</strong>.</li>
+        <li>Usa l'icona <strong>Salute Luca</strong> ogni giorno ed esporta periodicamente in CSV per aggiornare il tuo file Excel.</li>
       </ol>
     </div>
 
     <div class="card">
       <div class="card-title badge-no"><span>Zona Attenzione</span></div>
-      <button class="btn-danger" id="clearAllBtn">Cancella tutti i dati salvati</button>
+      <button class="btn-danger" type="button" id="clearAllBtn">Cancella tutti i dati salvati</button>
     </div>
   </section>
 </div>
@@ -413,9 +416,9 @@
 <div class="toast" id="toast">Salvato</div>
 
 <nav class="bottom-nav">
-  <button id="navToday" class="active">Oggi</button>
-  <button id="navSummary">Riepilogo</button>
-  <button id="navExport">Export / Info</button>
+  <button id="navToday" type="button" class="active">Oggi</button>
+  <button id="navSummary" type="button">Riepilogo</button>
+  <button id="navExport" type="button">Export / Info</button>
 </nav>
 
 <script>
@@ -424,12 +427,20 @@ const END_DATE = "2027-12-31";
 const STORAGE_KEY = "salute_luca_tracker_v1";
 
 const HAIR_ITEMS = [
-  { key: "fina", label: "Finasteride 1mg", sub: "Ore 08:00 • Orale" },
-  { key: "wash", label: "Lavaggio + Phon", sub: "Post-doccia • Asciugatura radici" },
-  { key: "kmax", label: "K-Max Rame Peptidi", sub: "Sera • Lozione lenitiva/antiossidante" },
-  { key: "minox", label: "Minoxidil 1,25mg", sub: "Ore 22:00 • Orale" },
-  { key: "massage", label: "Massaggio 10'", sub: "Ore 22:30 • Cuoio capelluto" },
-  { key: "supp", label: "Integratore", sub: "Opzionale • Post-esami 18/12/2026" }
+  { key: "fina", label: "Finasteride 1mg (08:00)", sub: "Col. D • Terapia orale mattutina" },
+  { key: "wash", label: "Lavaggio + Phon (Post-doccia)", sub: "Col. E • Shampoo delicato e asciugatura radici" },
+  { key: "kmax", label: "K-Max Rame Peptidi (Sera)", sub: "Col. F • Lozione lenitiva post-doccia/sera" },
+  { key: "minox", label: "Minoxidil 1,25mg (22:00)", sub: "Col. G • Terapia orale serale" },
+  { key: "massage", label: "Massaggio 10' (22:30)", sub: "Col. H • Cuoio capelluto ~10 minuti" },
+  { key: "supp", label: "Integratore (Opzionale)", sub: "Col. I • Su indicazione" }
+];
+
+const PHYS_ITEMS = [
+  { key: "pushups", label: "Flessioni (n° rip.)", unit: "Col. K • ripetizioni", step: 10, isDecimal: false },
+  { key: "abs", label: "Addominali (n° rip.)", unit: "Col. L • ripetizioni", step: 15, isDecimal: false },
+  { key: "wallsit", label: "Muro 90° (secondi)", unit: "Col. M • secondi", step: 30, isDecimal: false },
+  { key: "run", label: "Corsa (minuti)", unit: "Col. N • minuti", step: 5, isDecimal: false },
+  { key: "mtb", label: "Km in MTB (km)", unit: "Col. O • chilometri", step: 5, isDecimal: true }
 ];
 
 const MONTHS_IT = [
@@ -443,8 +454,7 @@ function generateAllDates() {
   let cur = new Date(START_DATE + "T00:00:00");
   const end = new Date(END_DATE + "T00:00:00");
   while (cur <= end) {
-    const iso = cur.toISOString().slice(0, 10);
-    arr.push(iso);
+    arr.push(cur.toISOString().slice(0, 10));
     cur.setDate(cur.getDate() + 1);
   }
   return arr;
@@ -482,7 +492,7 @@ function showToast(msg = "Salvato") {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1300);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1200);
 }
 
 function getDayRecord(iso) {
@@ -544,13 +554,101 @@ function renderHairChecklist() {
         saveStore(store);
         renderHairChecklist();
         updateKpis();
-        showToast("Aggiornato");
+        showToast("Salvato");
       });
       toggle.appendChild(btn);
     });
 
     row.appendChild(info);
     row.appendChild(toggle);
+    wrap.appendChild(row);
+  });
+}
+
+function formatNum(val, isDecimal) {
+  if (val === "" || val === null || val === undefined) return "";
+  const num = parseFloat(val);
+  if (isNaN(num)) return "";
+  return isDecimal ? String(num) : String(Math.round(num));
+}
+
+function renderPhysRows() {
+  const rec = getDayRecord(currentDate);
+  const wrap = document.getElementById("physRows");
+  wrap.innerHTML = "";
+
+  PHYS_ITEMS.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "phys-row";
+
+    const top = document.createElement("div");
+    top.className = "phys-top";
+    top.innerHTML = `<span class="phys-label">${item.label}</span><span class="phys-unit">${item.unit}</span>`;
+
+    const controls = document.createElement("div");
+    controls.className = "phys-controls";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.inputMode = item.isDecimal ? "decimal" : "numeric";
+    input.min = "0";
+    input.step = item.isDecimal ? "0.1" : "1";
+    input.placeholder = item.isDecimal ? "0.0" : "0";
+    input.value = rec[item.key] !== undefined ? rec[item.key] : "";
+
+    input.addEventListener("input", (e) => {
+      rec[item.key] = e.target.value;
+      saveStore(store);
+      updateKpis();
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "step-btn add";
+    addBtn.textContent = `+${item.step}`;
+    addBtn.addEventListener("click", () => {
+      const cur = parseFloat(rec[item.key]) || 0;
+      const next = cur + item.step;
+      rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
+      input.value = rec[item.key];
+      saveStore(store);
+      updateKpis();
+      showToast(`Totale: ${rec[item.key]}`);
+    });
+
+    const plusOneBtn = document.createElement("button");
+    plusOneBtn.type = "button";
+    plusOneBtn.className = "step-btn";
+    plusOneBtn.textContent = item.isDecimal ? "+1.0" : "+1";
+    plusOneBtn.addEventListener("click", () => {
+      const cur = parseFloat(rec[item.key]) || 0;
+      const next = cur + 1;
+      rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
+      input.value = rec[item.key];
+      saveStore(store);
+      updateKpis();
+      showToast(`Totale: ${rec[item.key]}`);
+    });
+
+    const clrBtn = document.createElement("button");
+    clrBtn.type = "button";
+    clrBtn.className = "step-btn reset";
+    clrBtn.textContent = "Azzera";
+    clrBtn.addEventListener("click", () => {
+      rec[item.key] = "";
+      input.value = "";
+      saveStore(store);
+      updateKpis();
+      showToast("Azzerato");
+    });
+
+    controls.appendChild(input);
+    controls.appendChild(plusOneBtn);
+    controls.appendChild(addBtn);
+    controls.appendChild(clrBtn);
+
+    row.appendChild(top);
+    row.appendChild(controls);
     wrap.appendChild(row);
   });
 }
@@ -572,30 +670,15 @@ function updateKpis() {
 function renderDayForm() {
   const rec = getDayRecord(currentDate);
   renderHairChecklist();
-  document.getElementById("inpPushups").value = rec.pushups;
-  document.getElementById("inpAbs").value = rec.abs;
-  document.getElementById("inpWallSit").value = rec.wallsit;
-  document.getElementById("inpRun").value = rec.run;
-  document.getElementById("inpMtb").value = rec.mtb;
-  document.getElementById("inpNotes").value = rec.notes;
+  renderPhysRows();
+  document.getElementById("inpNotes").value = rec.notes || "";
   updateKpis();
 }
 
-["inpPushups", "inpAbs", "inpWallSit", "inpRun", "inpMtb", "inpNotes"].forEach(id => {
-  const mapKey = {
-    inpPushups: "pushups",
-    inpAbs: "abs",
-    inpWallSit: "wallsit",
-    inpRun: "run",
-    inpMtb: "mtb",
-    inpNotes: "notes"
-  };
-  document.getElementById(id).addEventListener("input", (e) => {
-    const rec = getDayRecord(currentDate);
-    rec[mapKey[id]] = e.target.value;
-    saveStore(store);
-    updateKpis();
-  });
+document.getElementById("inpNotes").addEventListener("input", (e) => {
+  const rec = getDayRecord(currentDate);
+  rec.notes = e.target.value;
+  saveStore(store);
 });
 
 function shiftDate(deltaDays) {
@@ -697,7 +780,6 @@ function renderSummary() {
   tbody.appendChild(totTr);
 }
 
-// Tabs navigation
 const tabs = {
   today: { el: document.getElementById("tab-today"), nav: document.getElementById("navToday") },
   summary: { el: document.getElementById("tab-summary"), nav: document.getElementById("navSummary") },
@@ -716,7 +798,6 @@ document.getElementById("navToday").addEventListener("click", () => switchTab("t
 document.getElementById("navSummary").addEventListener("click", () => switchTab("summary"));
 document.getElementById("navExport").addEventListener("click", () => switchTab("export"));
 
-// Export CSV (semicolon separated for Italian Excel)
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
   const headers = [
     "Data", "Giorno", "Mese",
@@ -738,9 +819,9 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
     const monthName = `${MONTHS_IT[parseInt(m, 10)]} ${y}`;
     const hIdx = computeHairIndex(r).text;
     const pIdx = computePhysIndex(r).text;
-    const safeNote = (r.notes || "").replace(/;/g, ",").replace(/?
-/g, " ");
-    const mtbFormatted = r.mtb !== "" && r.mtb !== undefined ? String(r.mtb).replace(".", ",") : "";
+    const safeNote = (r.notes || "").split(";").join(",").split("").join(" ").split("
+").join(" ");
+    const mtbFormatted = r.mtb !== "" && r.mtb !== undefined ? String(r.mtb).split(".").join(",") : "";
 
     const row = [
       dataIt, dayName, monthName,
@@ -752,8 +833,9 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
     lines.push(row.join(";"));
   });
 
-  const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+  const csvContent = "﻿" + lines.join("
+");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -763,7 +845,6 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
   showToast("CSV esportato");
 });
 
-// Backup JSON
 document.getElementById("exportJsonBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
