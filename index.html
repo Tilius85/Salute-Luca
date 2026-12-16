@@ -422,472 +422,467 @@
 </nav>
 
 <script>
-const START_DATE = "2026-12-16";
-const END_DATE = "2027-12-31";
-const STORAGE_KEY = "salute_luca_tracker_v1";
+(function() {
+  const START_DATE = "2026-12-16";
+  const END_DATE = "2027-12-31";
+  const STORAGE_KEY = "salute_luca_tracker_v1";
 
-const HAIR_ITEMS = [
-  { key: "fina", label: "Finasteride 1mg (08:00)", sub: "Col. D • Terapia orale mattutina" },
-  { key: "wash", label: "Lavaggio + Phon (Post-doccia)", sub: "Col. E • Shampoo delicato e asciugatura radici" },
-  { key: "kmax", label: "K-Max Rame Peptidi (Sera)", sub: "Col. F • Lozione lenitiva post-doccia/sera" },
-  { key: "minox", label: "Minoxidil 1,25mg (22:00)", sub: "Col. G • Terapia orale serale" },
-  { key: "massage", label: "Massaggio 10' (22:30)", sub: "Col. H • Cuoio capelluto ~10 minuti" },
-  { key: "supp", label: "Integratore (Opzionale)", sub: "Col. I • Su indicazione" }
-];
-
-const PHYS_ITEMS = [
-  { key: "pushups", label: "Flessioni (n° rip.)", unit: "Col. K • ripetizioni", step: 10, isDecimal: false },
-  { key: "abs", label: "Addominali (n° rip.)", unit: "Col. L • ripetizioni", step: 15, isDecimal: false },
-  { key: "wallsit", label: "Muro 90° (secondi)", unit: "Col. M • secondi", step: 30, isDecimal: false },
-  { key: "run", label: "Corsa (minuti)", unit: "Col. N • minuti", step: 5, isDecimal: false },
-  { key: "mtb", label: "Km in MTB (km)", unit: "Col. O • chilometri", step: 5, isDecimal: true }
-];
-
-const MONTHS_IT = [
-  "", "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
-  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
-];
-const DAYS_IT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
-
-function generateAllDates() {
-  const arr = [];
-  let cur = new Date(START_DATE + "T00:00:00");
-  const end = new Date(END_DATE + "T00:00:00");
-  while (cur <= end) {
-    arr.push(cur.toISOString().slice(0, 10));
-    cur.setDate(cur.getDate() + 1);
-  }
-  return arr;
-}
-
-const ALL_DATES = generateAllDates();
-
-function loadStore() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveStore(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-let store = loadStore();
-
-function getDefaultDate() {
-  const nowIso = new Date().toISOString().slice(0, 10);
-  if (nowIso < START_DATE) return START_DATE;
-  if (nowIso > END_DATE) return END_DATE;
-  return nowIso;
-}
-
-let currentDate = getDefaultDate();
-const datePicker = document.getElementById("datePicker");
-datePicker.value = currentDate;
-
-function showToast(msg = "Salvato") {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1200);
-}
-
-function getDayRecord(iso) {
-  if (!store[iso]) {
-    store[iso] = {
-      fina: "", wash: "", kmax: "", minox: "", massage: "", supp: "",
-      pushups: "", abs: "", wallsit: "", run: "", mtb: "", notes: ""
-    };
-  }
-  return store[iso];
-}
-
-function computeHairIndex(rec) {
-  const f = rec.fina === "✓";
-  const m = rec.minox === "✓";
-  if (f && m) return { text: "Completa", cls: "badge-ok" };
-  if (f || m) return { text: "Parziale", cls: "badge-mid" };
-  if (rec.fina === "✗" || rec.minox === "✗") return { text: "Saltata", cls: "badge-no" };
-  return { text: "Da compilare", cls: "" };
-}
-
-function computePhysIndex(rec) {
-  const vals = [rec.pushups, rec.abs, rec.wallsit, rec.run, rec.mtb].map(v => parseFloat(v) || 0);
-  const done = vals.filter(v => v > 0).length;
-  if (done === 5) return { text: "Completo (5/5)", cls: "badge-ok" };
-  if (done > 0) return { text: `Attivo (${done}/5)`, cls: "badge-mid" };
-  return { text: "Riposo", cls: "" };
-}
-
-function renderHairChecklist() {
-  const rec = getDayRecord(currentDate);
-  const wrap = document.getElementById("hairChecklist");
-  wrap.innerHTML = "";
-
-  HAIR_ITEMS.forEach(item => {
-    const val = rec[item.key] || "";
-    const row = document.createElement("div");
-    row.className = "item-row";
-
-    const info = document.createElement("div");
-    info.className = "item-info";
-    info.innerHTML = `<div class="name">${item.label}</div><div class="sub">${item.sub}</div>`;
-
-    const toggle = document.createElement("div");
-    toggle.className = "tri-toggle";
-
-    ["✓", "✗", "-"].forEach(sym => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tri-btn";
-      btn.textContent = sym;
-      if (val === sym) {
-        if (sym === "✓") btn.classList.add("active-ok");
-        else if (sym === "✗") btn.classList.add("active-no");
-        else btn.classList.add("active-na");
-      }
-      btn.addEventListener("click", () => {
-        rec[item.key] = (rec[item.key] === sym) ? "" : sym;
-        saveStore(store);
-        renderHairChecklist();
-        updateKpis();
-        showToast("Salvato");
-      });
-      toggle.appendChild(btn);
-    });
-
-    row.appendChild(info);
-    row.appendChild(toggle);
-    wrap.appendChild(row);
-  });
-}
-
-function formatNum(val, isDecimal) {
-  if (val === "" || val === null || val === undefined) return "";
-  const num = parseFloat(val);
-  if (isNaN(num)) return "";
-  return isDecimal ? String(num) : String(Math.round(num));
-}
-
-function renderPhysRows() {
-  const rec = getDayRecord(currentDate);
-  const wrap = document.getElementById("physRows");
-  wrap.innerHTML = "";
-
-  PHYS_ITEMS.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "phys-row";
-
-    const top = document.createElement("div");
-    top.className = "phys-top";
-    top.innerHTML = `<span class="phys-label">${item.label}</span><span class="phys-unit">${item.unit}</span>`;
-
-    const controls = document.createElement("div");
-    controls.className = "phys-controls";
-
-    const input = document.createElement("input");
-    input.type = "number";
-    input.inputMode = item.isDecimal ? "decimal" : "numeric";
-    input.min = "0";
-    input.step = item.isDecimal ? "0.1" : "1";
-    input.placeholder = item.isDecimal ? "0.0" : "0";
-    input.value = rec[item.key] !== undefined ? rec[item.key] : "";
-
-    input.addEventListener("input", (e) => {
-      rec[item.key] = e.target.value;
-      saveStore(store);
-      updateKpis();
-    });
-
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "step-btn add";
-    addBtn.textContent = `+${item.step}`;
-    addBtn.addEventListener("click", () => {
-      const cur = parseFloat(rec[item.key]) || 0;
-      const next = cur + item.step;
-      rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
-      input.value = rec[item.key];
-      saveStore(store);
-      updateKpis();
-      showToast(`Totale: ${rec[item.key]}`);
-    });
-
-    const plusOneBtn = document.createElement("button");
-    plusOneBtn.type = "button";
-    plusOneBtn.className = "step-btn";
-    plusOneBtn.textContent = item.isDecimal ? "+1.0" : "+1";
-    plusOneBtn.addEventListener("click", () => {
-      const cur = parseFloat(rec[item.key]) || 0;
-      const next = cur + 1;
-      rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
-      input.value = rec[item.key];
-      saveStore(store);
-      updateKpis();
-      showToast(`Totale: ${rec[item.key]}`);
-    });
-
-    const clrBtn = document.createElement("button");
-    clrBtn.type = "button";
-    clrBtn.className = "step-btn reset";
-    clrBtn.textContent = "Azzera";
-    clrBtn.addEventListener("click", () => {
-      rec[item.key] = "";
-      input.value = "";
-      saveStore(store);
-      updateKpis();
-      showToast("Azzerato");
-    });
-
-    controls.appendChild(input);
-    controls.appendChild(plusOneBtn);
-    controls.appendChild(addBtn);
-    controls.appendChild(clrBtn);
-
-    row.appendChild(top);
-    row.appendChild(controls);
-    wrap.appendChild(row);
-  });
-}
-
-function updateKpis() {
-  const rec = getDayRecord(currentDate);
-  const h = computeHairIndex(rec);
-  const p = computePhysIndex(rec);
-
-  const kpiH = document.getElementById("kpiHair");
-  kpiH.textContent = h.text;
-  kpiH.className = "val " + h.cls;
-
-  const kpiP = document.getElementById("kpiPhys");
-  kpiP.textContent = p.text;
-  kpiP.className = "val " + p.cls;
-}
-
-function renderDayForm() {
-  const rec = getDayRecord(currentDate);
-  renderHairChecklist();
-  renderPhysRows();
-  document.getElementById("inpNotes").value = rec.notes || "";
-  updateKpis();
-}
-
-document.getElementById("inpNotes").addEventListener("input", (e) => {
-  const rec = getDayRecord(currentDate);
-  rec.notes = e.target.value;
-  saveStore(store);
-});
-
-function shiftDate(deltaDays) {
-  const d = new Date(currentDate + "T00:00:00");
-  d.setDate(d.getDate() + deltaDays);
-  const iso = d.toISOString().slice(0, 10);
-  if (iso >= START_DATE && iso <= END_DATE) {
-    currentDate = iso;
-    datePicker.value = iso;
-    renderDayForm();
-  }
-}
-
-document.getElementById("prevDayBtn").addEventListener("click", () => shiftDate(-1));
-document.getElementById("nextDayBtn").addEventListener("click", () => shiftDate(1));
-datePicker.addEventListener("change", (e) => {
-  if (e.target.value >= START_DATE && e.target.value <= END_DATE) {
-    currentDate = e.target.value;
-    renderDayForm();
-  }
-});
-
-function renderSummary() {
-  const months = [];
-  for (let m = 12; m <= 12; m++) months.push([2026, m]);
-  for (let m = 1; m <= 12; m++) months.push([2027, m]);
-
-  const tbody = document.getElementById("summaryBody");
-  tbody.innerHTML = "";
-
-  let totDays = 0, totFina = 0, totMinox = 0, totKmax = 0, totMass = 0;
-  let totActive = 0, totPush = 0, totAbs = 0, totWall = 0, totRun = 0, totMtb = 0;
-
-  months.forEach(([y, m]) => {
-    const prefix = `${y}-${String(m).padStart(2, "0")}`;
-    const mDates = ALL_DATES.filter(d => d.startsWith(prefix));
-    let fina = 0, minox = 0, kmax = 0, mass = 0, active = 0;
-    let push = 0, abs = 0, wall = 0, run = 0, mtb = 0;
-
-    mDates.forEach(d => {
-      const r = store[d] || {};
-      if (r.fina === "✓") fina++;
-      if (r.minox === "✓") minox++;
-      if (r.kmax === "✓") kmax++;
-      if (r.massage === "✓") mass++;
-
-      const pVal = parseFloat(r.pushups) || 0;
-      const aVal = parseFloat(r.abs) || 0;
-      const wVal = parseFloat(r.wallsit) || 0;
-      const rVal = parseFloat(r.run) || 0;
-      const bVal = parseFloat(r.mtb) || 0;
-
-      if (pVal + aVal + wVal + rVal + bVal > 0) active++;
-      push += pVal; abs += aVal; wall += wVal; run += rVal; mtb += bVal;
-    });
-
-    const pct = mDates.length ? (((fina + minox) / (mDates.length * 2)) * 100).toFixed(1) + "%" : "0.0%";
-
-    totDays += mDates.length; totFina += fina; totMinox += minox; totKmax += kmax; totMass += mass;
-    totActive += active; totPush += push; totAbs += abs; totWall += wall; totRun += run; totMtb += mtb;
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${MONTHS_IT[m]} ${y}</td>
-      <td>${mDates.length}</td>
-      <td>${fina}</td>
-      <td>${minox}</td>
-      <td>${kmax}</td>
-      <td>${mass}</td>
-      <td>${pct}</td>
-      <td>${active}</td>
-      <td>${push}</td>
-      <td>${abs}</td>
-      <td>${wall}</td>
-      <td>${run}</td>
-      <td>${mtb.toFixed(1)}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  const totPct = totDays ? (((totFina + totMinox) / (totDays * 2)) * 100).toFixed(1) + "%" : "0.0%";
-  const totTr = document.createElement("tr");
-  totTr.className = "total-row";
-  totTr.innerHTML = `
-    <td>TOTALE</td>
-    <td>${totDays}</td>
-    <td>${totFina}</td>
-    <td>${totMinox}</td>
-    <td>${totKmax}</td>
-    <td>${totMass}</td>
-    <td>${totPct}</td>
-    <td>${totActive}</td>
-    <td>${totPush}</td>
-    <td>${totAbs}</td>
-    <td>${totWall}</td>
-    <td>${totRun}</td>
-    <td>${totMtb.toFixed(1)}</td>
-  `;
-  tbody.appendChild(totTr);
-}
-
-const tabs = {
-  today: { el: document.getElementById("tab-today"), nav: document.getElementById("navToday") },
-  summary: { el: document.getElementById("tab-summary"), nav: document.getElementById("navSummary") },
-  export: { el: document.getElementById("tab-export"), nav: document.getElementById("navExport") }
-};
-
-function switchTab(name) {
-  Object.keys(tabs).forEach(k => {
-    tabs[k].el.classList.toggle("hidden", k !== name);
-    tabs[k].nav.classList.toggle("active", k === name);
-  });
-  if (name === "summary") renderSummary();
-}
-
-document.getElementById("navToday").addEventListener("click", () => switchTab("today"));
-document.getElementById("navSummary").addEventListener("click", () => switchTab("summary"));
-document.getElementById("navExport").addEventListener("click", () => switchTab("export"));
-
-document.getElementById("exportCsvBtn").addEventListener("click", () => {
-  const headers = [
-    "Data", "Giorno", "Mese",
-    "Finasteride 1mg (08:00)", "Lavaggio + Phon (Post-doccia)",
-    "K-Max Rame Peptidi (Sera)", "Minoxidil 1,25mg (22:00)",
-    "Massaggio 10' (22:30)", "Integratore (Opzionale)",
-    "Indice Capelli", "Flessioni", "Addominali",
-    "Muro 90° (secondi)", "Corsa (minuti)", "Km in MTB",
-    "Indice Fisico", "Note"
+  const HAIR_ITEMS = [
+    { key: "fina", label: "Finasteride 1mg (08:00)", sub: "Col. D • Terapia orale mattutina" },
+    { key: "wash", label: "Lavaggio + Phon (Post-doccia)", sub: "Col. E • Shampoo delicato e asciugatura radici" },
+    { key: "kmax", label: "K-Max Rame Peptidi (Sera)", sub: "Col. F • Lozione lenitiva post-doccia/sera" },
+    { key: "minox", label: "Minoxidil 1,25mg (22:00)", sub: "Col. G • Terapia orale serale" },
+    { key: "massage", label: "Massaggio 10' (22:30)", sub: "Col. H • Cuoio capelluto ~10 minuti" },
+    { key: "supp", label: "Integratore (Opzionale)", sub: "Col. I • Su indicazione" }
   ];
-  const lines = [headers.join(";")];
 
-  ALL_DATES.forEach(iso => {
-    const r = store[iso] || {};
-    const dt = new Date(iso + "T00:00:00");
-    const [y, m, d] = iso.split("-");
-    const dataIt = `${d}/${m}/${y}`;
-    const dayName = DAYS_IT[dt.getDay()];
-    const monthName = `${MONTHS_IT[parseInt(m, 10)]} ${y}`;
-    const hIdx = computeHairIndex(r).text;
-    const pIdx = computePhysIndex(r).text;
-    const safeNote = (r.notes || "").split(";").join(",").split("").join(" ").split("
-").join(" ");
-    const mtbFormatted = r.mtb !== "" && r.mtb !== undefined ? String(r.mtb).split(".").join(",") : "";
+  const PHYS_ITEMS = [
+    { key: "pushups", label: "Flessioni (n° rip.)", unit: "Col. K • ripetizioni", step: 10, isDecimal: false },
+    { key: "abs", label: "Addominali (n° rip.)", unit: "Col. L • ripetizioni", step: 15, isDecimal: false },
+    { key: "wallsit", label: "Muro 90° (secondi)", unit: "Col. M • secondi", step: 30, isDecimal: false },
+    { key: "run", label: "Corsa (minuti)", unit: "Col. N • minuti", step: 5, isDecimal: false },
+    { key: "mtb", label: "Km in MTB (km)", unit: "Col. O • chilometri", step: 5, isDecimal: true }
+  ];
 
-    const row = [
-      dataIt, dayName, monthName,
-      r.fina || "", r.wash || "", r.kmax || "", r.minox || "",
-      r.massage || "", r.supp || "", hIdx,
-      r.pushups || "", r.abs || "", r.wallsit || "", r.run || "",
-      mtbFormatted, pIdx, safeNote
-    ];
-    lines.push(row.join(";"));
+  const MONTHS_IT = [
+    "", "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+    "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
+  ];
+  const DAYS_IT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+
+  function generateAllDates() {
+    const arr = [];
+    let cur = new Date(START_DATE + "T00:00:00");
+    const end = new Date(END_DATE + "T00:00:00");
+    while (cur <= end) {
+      arr.push(cur.toISOString().slice(0, 10));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return arr;
+  }
+
+  const ALL_DATES = generateAllDates();
+
+  function loadStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveStore(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  let store = loadStore();
+
+  function getDefaultDate() {
+    const nowIso = new Date().toISOString().slice(0, 10);
+    if (nowIso < START_DATE) return START_DATE;
+    if (nowIso > END_DATE) return END_DATE;
+    return nowIso;
+  }
+
+  let currentDate = getDefaultDate();
+  const datePicker = document.getElementById("datePicker");
+  datePicker.value = currentDate;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg || "Salvato";
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 1200);
+  }
+
+  function getDayRecord(iso) {
+    if (!store[iso]) {
+      store[iso] = {
+        fina: "", wash: "", kmax: "", minox: "", massage: "", supp: "",
+        pushups: "", abs: "", wallsit: "", run: "", mtb: "", notes: ""
+      };
+    }
+    return store[iso];
+  }
+
+  function computeHairIndex(rec) {
+    const f = rec.fina === "✓";
+    const m = rec.minox === "✓";
+    if (f && m) return { text: "Completa", cls: "badge-ok" };
+    if (f || m) return { text: "Parziale", cls: "badge-mid" };
+    if (rec.fina === "✗" || rec.minox === "✗") return { text: "Saltata", cls: "badge-no" };
+    return { text: "Da compilare", cls: "" };
+  }
+
+  function computePhysIndex(rec) {
+    const vals = [rec.pushups, rec.abs, rec.wallsit, rec.run, rec.mtb].map(v => parseFloat(v) || 0);
+    const done = vals.filter(v => v > 0).length;
+    if (done === 5) return { text: "Completo (5/5)", cls: "badge-ok" };
+    if (done > 0) return { text: `Attivo (${done}/5)`, cls: "badge-mid" };
+    return { text: "Riposo", cls: "" };
+  }
+
+  function renderHairChecklist() {
+    const rec = getDayRecord(currentDate);
+    const wrap = document.getElementById("hairChecklist");
+    wrap.innerHTML = "";
+
+    HAIR_ITEMS.forEach(item => {
+      const val = rec[item.key] || "";
+      const row = document.createElement("div");
+      row.className = "item-row";
+
+      const info = document.createElement("div");
+      info.className = "item-info";
+      info.innerHTML = `<div class="name">${item.label}</div><div class="sub">${item.sub}</div>`;
+
+      const toggle = document.createElement("div");
+      toggle.className = "tri-toggle";
+
+      ["✓", "✗", "-"].forEach(sym => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tri-btn";
+        btn.textContent = sym;
+        if (val === sym) {
+          if (sym === "✓") btn.classList.add("active-ok");
+          else if (sym === "✗") btn.classList.add("active-no");
+          else btn.classList.add("active-na");
+        }
+        btn.addEventListener("click", () => {
+          rec[item.key] = (rec[item.key] === sym) ? "" : sym;
+          saveStore(store);
+          renderHairChecklist();
+          updateKpis();
+          showToast("Salvato");
+        });
+        toggle.appendChild(btn);
+      });
+
+      row.appendChild(info);
+      row.appendChild(toggle);
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderPhysRows() {
+    const rec = getDayRecord(currentDate);
+    const wrap = document.getElementById("physRows");
+    wrap.innerHTML = "";
+
+    PHYS_ITEMS.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "phys-row";
+
+      const top = document.createElement("div");
+      top.className = "phys-top";
+      top.innerHTML = `<span class="phys-label">${item.label}</span><span class="phys-unit">${item.unit}</span>`;
+
+      const controls = document.createElement("div");
+      controls.className = "phys-controls";
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.inputMode = item.isDecimal ? "decimal" : "numeric";
+      input.min = "0";
+      input.step = item.isDecimal ? "0.1" : "1";
+      input.placeholder = item.isDecimal ? "0.0" : "0";
+      input.value = rec[item.key] !== undefined ? rec[item.key] : "";
+
+      input.addEventListener("input", (e) => {
+        rec[item.key] = e.target.value;
+        saveStore(store);
+        updateKpis();
+      });
+
+      const plusOneBtn = document.createElement("button");
+      plusOneBtn.type = "button";
+      plusOneBtn.className = "step-btn";
+      plusOneBtn.textContent = item.isDecimal ? "+1.0" : "+1";
+      plusOneBtn.addEventListener("click", () => {
+        const cur = parseFloat(rec[item.key]) || 0;
+        const next = cur + 1;
+        rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
+        input.value = rec[item.key];
+        saveStore(store);
+        updateKpis();
+        showToast(`Totale: ${rec[item.key]}`);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "step-btn add";
+      addBtn.textContent = `+${item.step}`;
+      addBtn.addEventListener("click", () => {
+        const cur = parseFloat(rec[item.key]) || 0;
+        const next = cur + item.step;
+        rec[item.key] = item.isDecimal ? next.toFixed(1).replace(/\.0$/, "") : String(Math.round(next));
+        input.value = rec[item.key];
+        saveStore(store);
+        updateKpis();
+        showToast(`Totale: ${rec[item.key]}`);
+      });
+
+      const clrBtn = document.createElement("button");
+      clrBtn.type = "button";
+      clrBtn.className = "step-btn reset";
+      clrBtn.textContent = "Azzera";
+      clrBtn.addEventListener("click", () => {
+        rec[item.key] = "";
+        input.value = "";
+        saveStore(store);
+        updateKpis();
+        showToast("Azzerato");
+      });
+
+      controls.appendChild(input);
+      controls.appendChild(plusOneBtn);
+      controls.appendChild(addBtn);
+      controls.appendChild(clrBtn);
+
+      row.appendChild(top);
+      row.appendChild(controls);
+      wrap.appendChild(row);
+    });
+  }
+
+  function updateKpis() {
+    const rec = getDayRecord(currentDate);
+    const h = computeHairIndex(rec);
+    const p = computePhysIndex(rec);
+
+    const kpiH = document.getElementById("kpiHair");
+    kpiH.textContent = h.text;
+    kpiH.className = "val " + h.cls;
+
+    const kpiP = document.getElementById("kpiPhys");
+    kpiP.textContent = p.text;
+    kpiP.className = "val " + p.cls;
+  }
+
+  function renderDayForm() {
+    const rec = getDayRecord(currentDate);
+    renderHairChecklist();
+    renderPhysRows();
+    document.getElementById("inpNotes").value = rec.notes || "";
+    updateKpis();
+  }
+
+  document.getElementById("inpNotes").addEventListener("input", (e) => {
+    const rec = getDayRecord(currentDate);
+    rec.notes = e.target.value;
+    saveStore(store);
   });
 
-  const csvContent = "﻿" + lines.join("
-");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Salute_Luca_Export_${currentDate}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("CSV esportato");
-});
-
-document.getElementById("exportJsonBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Salute_Luca_Backup_${currentDate}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Backup JSON scaricato");
-});
-
-const fileInput = document.getElementById("importJsonFile");
-document.getElementById("importJsonTriggerBtn").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (typeof parsed === "object" && parsed !== null) {
-        store = parsed;
-        saveStore(store);
-        renderDayForm();
-        showToast("Dati ripristinati");
-      }
-    } catch (err) {
-      alert("File JSON non valido.");
+  function shiftDate(deltaDays) {
+    const d = new Date(currentDate + "T00:00:00");
+    d.setDate(d.getDate() + deltaDays);
+    const iso = d.toISOString().slice(0, 10);
+    if (iso >= START_DATE && iso <= END_DATE) {
+      currentDate = iso;
+      datePicker.value = iso;
+      renderDayForm();
     }
-  };
-  reader.readAsText(file);
-});
-
-document.getElementById("clearAllBtn").addEventListener("click", () => {
-  if (confirm("Vuoi davvero cancellare tutti i dati inseriti nell'app?")) {
-    store = {};
-    saveStore(store);
-    renderDayForm();
-    showToast("Dati cancellati");
   }
-});
 
-renderDayForm();
+  document.getElementById("prevDayBtn").addEventListener("click", () => shiftDate(-1));
+  document.getElementById("nextDayBtn").addEventListener("click", () => shiftDate(1));
+  datePicker.addEventListener("change", (e) => {
+    if (e.target.value >= START_DATE && e.target.value <= END_DATE) {
+      currentDate = e.target.value;
+      renderDayForm();
+    }
+  });
+
+  function renderSummary() {
+    const months = [];
+    months.push([2026, 12]);
+    for (let m = 1; m <= 12; m++) months.push([2027, m]);
+
+    const tbody = document.getElementById("summaryBody");
+    tbody.innerHTML = "";
+
+    let totDays = 0, totFina = 0, totMinox = 0, totKmax = 0, totMass = 0;
+    let totActive = 0, totPush = 0, totAbs = 0, totWall = 0, totRun = 0, totMtb = 0;
+
+    months.forEach(([y, m]) => {
+      const prefix = `${y}-${String(m).padStart(2, "0")}`;
+      const mDates = ALL_DATES.filter(d => d.startsWith(prefix));
+      let fina = 0, minox = 0, kmax = 0, mass = 0, active = 0;
+      let push = 0, abs = 0, wall = 0, run = 0, mtb = 0;
+
+      mDates.forEach(d => {
+        const r = store[d] || {};
+        if (r.fina === "✓") fina++;
+        if (r.minox === "✓") minox++;
+        if (r.kmax === "✓") kmax++;
+        if (r.massage === "✓") mass++;
+
+        const pVal = parseFloat(r.pushups) || 0;
+        const aVal = parseFloat(r.abs) || 0;
+        const wVal = parseFloat(r.wallsit) || 0;
+        const rVal = parseFloat(r.run) || 0;
+        const bVal = parseFloat(r.mtb) || 0;
+
+        if (pVal + aVal + wVal + rVal + bVal > 0) active++;
+        push += pVal; abs += aVal; wall += wVal; run += rVal; mtb += bVal;
+      });
+
+      const pct = mDates.length ? (((fina + minox) / (mDates.length * 2)) * 100).toFixed(1) + "%" : "0.0%";
+
+      totDays += mDates.length; totFina += fina; totMinox += minox; totKmax += kmax; totMass += mass;
+      totActive += active; totPush += push; totAbs += abs; totWall += wall; totRun += run; totMtb += mtb;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${MONTHS_IT[m]} ${y}</td>
+        <td>${mDates.length}</td>
+        <td>${fina}</td>
+        <td>${minox}</td>
+        <td>${kmax}</td>
+        <td>${mass}</td>
+        <td>${pct}</td>
+        <td>${active}</td>
+        <td>${push}</td>
+        <td>${abs}</td>
+        <td>${wall}</td>
+        <td>${run}</td>
+        <td>${mtb.toFixed(1)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const totPct = totDays ? (((totFina + totMinox) / (totDays * 2)) * 100).toFixed(1) + "%" : "0.0%";
+    const totTr = document.createElement("tr");
+    totTr.className = "total-row";
+    totTr.innerHTML = `
+      <td>TOTALE</td>
+      <td>${totDays}</td>
+      <td>${totFina}</td>
+      <td>${totMinox}</td>
+      <td>${totKmax}</td>
+      <td>${totMass}</td>
+      <td>${totPct}</td>
+      <td>${totActive}</td>
+      <td>${totPush}</td>
+      <td>${totAbs}</td>
+      <td>${totWall}</td>
+      <td>${totRun}</td>
+      <td>${totMtb.toFixed(1)}</td>
+    `;
+    tbody.appendChild(totTr);
+  }
+
+  const tabs = {
+    today: { el: document.getElementById("tab-today"), nav: document.getElementById("navToday") },
+    summary: { el: document.getElementById("tab-summary"), nav: document.getElementById("navSummary") },
+    export: { el: document.getElementById("tab-export"), nav: document.getElementById("navExport") }
+  };
+
+  function switchTab(name) {
+    Object.keys(tabs).forEach(k => {
+      tabs[k].el.classList.toggle("hidden", k !== name);
+      tabs[k].nav.classList.toggle("active", k === name);
+    });
+    if (name === "summary") renderSummary();
+  }
+
+  document.getElementById("navToday").addEventListener("click", () => switchTab("today"));
+  document.getElementById("navSummary").addEventListener("click", () => switchTab("summary"));
+  document.getElementById("navExport").addEventListener("click", () => switchTab("export"));
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const headers = [
+      "Data", "Giorno", "Mese",
+      "Finasteride 1mg (08:00)", "Lavaggio + Phon (Post-doccia)",
+      "K-Max Rame Peptidi (Sera)", "Minoxidil 1,25mg (22:00)",
+      "Massaggio 10' (22:30)", "Integratore (Opzionale)",
+      "Indice Capelli", "Flessioni", "Addominali",
+      "Muro 90° (secondi)", "Corsa (minuti)", "Km in MTB",
+      "Indice Fisico", "Note"
+    ];
+    const lines = [headers.join(";")];
+
+    ALL_DATES.forEach(iso => {
+      const r = store[iso] || {};
+      const dt = new Date(iso + "T00:00:00");
+      const [y, m, d] = iso.split("-");
+      const dataIt = `${d}/${m}/${y}`;
+      const dayName = DAYS_IT[dt.getDay()];
+      const monthName = `${MONTHS_IT[parseInt(m, 10)]} ${y}`;
+      const hIdx = computeHairIndex(r).text;
+      const pIdx = computePhysIndex(r).text;
+      const safeNote = (r.notes || "").split(";").join(",").split("\r").join(" ").split("\n").join(" ");
+      const mtbFormatted = r.mtb !== "" && r.mtb !== undefined ? String(r.mtb).split(".").join(",") : "";
+
+      const row = [
+        dataIt, dayName, monthName,
+        r.fina || "", r.wash || "", r.kmax || "", r.minox || "",
+        r.massage || "", r.supp || "", hIdx,
+        r.pushups || "", r.abs || "", r.wallsit || "", r.run || "",
+        mtbFormatted, pIdx, safeNote
+      ];
+      lines.push(row.join(";"));
+    });
+
+    const csvContent = "\uFEFF" + lines.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Salute_Luca_Export_${currentDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSV esportato");
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Salute_Luca_Backup_${currentDate}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup JSON scaricato");
+  });
+
+  const fileInput = document.getElementById("importJsonFile");
+  document.getElementById("importJsonTriggerBtn").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (typeof parsed === "object" && parsed !== null) {
+          store = parsed;
+          saveStore(store);
+          renderDayForm();
+          showToast("Dati ripristinati");
+        }
+      } catch (err) {
+        alert("File JSON non valido.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", () => {
+    if (confirm("Vuoi davvero cancellare tutti i dati inseriti nell'app?")) {
+      store = {};
+      saveStore(store);
+      renderDayForm();
+      showToast("Dati cancellati");
+    }
+  });
+
+  renderDayForm();
+})();
 </script>
 </body>
 </html>
