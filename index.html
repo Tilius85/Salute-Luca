@@ -13,6 +13,7 @@
     --navy: #1f3a52;
     --teal: #2e5266;
     --green: #2c4c3b;
+    --green-btn: #1e7e34;
     --green-soft: #d4edda;
     --green-text: #155724;
     --amber-soft: #fff3cd;
@@ -31,7 +32,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 84px;
+    padding-bottom: 92px;
   }
   header {
     background: linear-gradient(135deg, var(--navy), var(--teal));
@@ -62,11 +63,13 @@
     color: #fff;
     border: none;
     border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 0.95rem;
+    padding: 9px 15px;
+    font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+    min-width: 44px;
   }
+  .date-bar button:active { opacity: 0.8; }
   .date-bar input[type="date"] {
     flex: 1;
     font-size: 0.98rem;
@@ -207,6 +210,41 @@
     color: var(--text);
   }
 
+  .save-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .btn-save {
+    background: var(--green-btn);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 2px 6px rgba(30, 126, 52, 0.25);
+  }
+  .btn-save:active { transform: scale(0.99); opacity: 0.92; }
+  .save-status {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .save-status.ok {
+    background: var(--green-soft);
+    color: var(--green-text);
+    border-color: #8fd19e;
+  }
+
   .summary-table-wrap { overflow-x: auto; }
   table {
     width: 100%;
@@ -289,7 +327,7 @@
   .hidden { display: none !important; }
   .toast {
     position: fixed;
-    bottom: 76px;
+    bottom: 80px;
     left: 50%;
     transform: translateX(-50%);
     background: #0f172a;
@@ -310,7 +348,7 @@
 
 <header>
   <h1>Salute Luca — Tracker Capelli &amp; Fisico</h1>
-  <p>Stesse colonne del file Excel • Spunta step + aggiunta serie/step rapidi</p>
+  <p>Stesse colonne del file Excel • Date locali corrette + Salvataggio esplicito</p>
 </header>
 
 <div class="date-bar">
@@ -352,6 +390,11 @@
     <div class="card">
       <div class="card-title"><span>Note / Sintomi Cute / Sensazioni (Col. Q)</span></div>
       <textarea id="inpNotes" rows="2" placeholder="Es. cute tranquilla post-doccia, serie flessioni, uscita MTB..."></textarea>
+    </div>
+
+    <div class="save-box">
+      <button class="btn-save" type="button" id="saveDayBtn">💾 Salva dati della giornata</button>
+      <div class="save-status" id="saveStatus">Pronto — i dati vengono salvati in memoria locale sul dispositivo</div>
     </div>
   </section>
 
@@ -398,11 +441,11 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Installazione su iPhone</span></div>
+      <div class="card-title"><span>Come non perdere mai i dati</span></div>
       <ol style="font-size:0.85rem;color:var(--muted);padding-left:18px;margin:0;line-height:1.5;">
-        <li>Apri il link GitHub Pages in <strong>Safari</strong> su iPhone.</li>
-        <li>Tocca <strong>Condividi</strong> → <strong>Aggiungi alla schermata Home</strong>.</li>
-        <li>Usa l'icona <strong>Salute Luca</strong> ogni giorno ed esporta periodicamente in CSV per aggiornare il tuo file Excel.</li>
+        <li>Usa il pulsante verde <strong>Salva dati della giornata</strong> a fine compilazione.</li>
+        <li>Su iPhone, la memoria è legata al dispositivo/browser (PC e iPhone non si sincronizzano automaticamente).</li>
+        <li>Ogni settimana tocca <strong>Scarica Backup Completo (.json)</strong> o <strong>Esporta Registro in CSV</strong> per avere una copia sicura su File/Excel.</li>
       </ol>
     </div>
 
@@ -450,12 +493,25 @@
   ];
   const DAYS_IT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
 
+  // Helper pure local date formatting (avoids UTC/timezone shift bug of toISOString)
+  function toLocalISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseLocalISO(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0); // Noon local time avoids DST/UTC boundary issues
+  }
+
   function generateAllDates() {
     const arr = [];
-    let cur = new Date(START_DATE + "T00:00:00");
-    const end = new Date(END_DATE + "T00:00:00");
+    const cur = parseLocalISO(START_DATE);
+    const end = parseLocalISO(END_DATE);
     while (cur <= end) {
-      arr.push(cur.toISOString().slice(0, 10));
+      arr.push(toLocalISO(cur));
       cur.setDate(cur.getDate() + 1);
     }
     return arr;
@@ -474,13 +530,16 @@
   function saveStore(data) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   let store = loadStore();
 
   function getDefaultDate() {
-    const nowIso = new Date().toISOString().slice(0, 10);
+    const nowIso = toLocalISO(new Date());
     if (nowIso < START_DATE) return START_DATE;
     if (nowIso > END_DATE) return END_DATE;
     return nowIso;
@@ -488,6 +547,7 @@
 
   let currentDate = getDefaultDate();
   const datePicker = document.getElementById("datePicker");
+  const saveStatus = document.getElementById("saveStatus");
   datePicker.value = currentDate;
 
   function showToast(msg) {
@@ -495,7 +555,17 @@
     t.textContent = msg || "Salvato";
     t.classList.add("show");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.remove("show"), 1200);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 1300);
+  }
+
+  function updateSaveStatus(text, isOk) {
+    saveStatus.textContent = text;
+    saveStatus.className = isOk ? "save-status ok" : "save-status";
+  }
+
+  function formatItDate(iso) {
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
   }
 
   function getDayRecord(iso) {
@@ -557,7 +627,7 @@
           saveStore(store);
           renderHairChecklist();
           updateKpis();
-          showToast("Salvato");
+          updateSaveStatus(`Modifiche salvate in automatico • ${formatItDate(currentDate)}`, false);
         });
         toggle.appendChild(btn);
       });
@@ -596,6 +666,7 @@
         rec[item.key] = e.target.value;
         saveStore(store);
         updateKpis();
+        updateSaveStatus(`Modifiche salvate in automatico • ${formatItDate(currentDate)}`, false);
       });
 
       const plusOneBtn = document.createElement("button");
@@ -669,29 +740,65 @@
     renderPhysRows();
     document.getElementById("inpNotes").value = rec.notes || "";
     updateKpis();
+    if (rec._savedAt) {
+      updateSaveStatus(`✓ Ultimo salvataggio confermato (${formatItDate(currentDate)} ore ${rec._savedAt})`, true);
+    } else {
+      updateSaveStatus(`Giorno selezionato: ${formatItDate(currentDate)} — premi "Salva" per confermare`, false);
+    }
   }
 
   document.getElementById("inpNotes").addEventListener("input", (e) => {
     const rec = getDayRecord(currentDate);
     rec.notes = e.target.value;
     saveStore(store);
+    updateSaveStatus(`Modifiche salvate in automatico • ${formatItDate(currentDate)}`, false);
+  });
+
+  // Explicit Save Button
+  document.getElementById("saveDayBtn").addEventListener("click", () => {
+    const rec = getDayRecord(currentDate);
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    rec.notes = document.getElementById("inpNotes").value;
+    rec._savedAt = `${hh}:${mm}`;
+    store[currentDate] = rec;
+
+    const ok = saveStore(store);
+    if (ok) {
+      updateSaveStatus(`✓ Salvato correttamente alle ${hh}:${mm} (${formatItDate(currentDate)})`, true);
+      showToast("Giornata salvata!");
+    } else {
+      alert("Impossibile salvare nella memoria locale del browser (controlla di non essere in Navigazione Privata).");
+    }
   });
 
   function shiftDate(deltaDays) {
-    const d = new Date(currentDate + "T00:00:00");
+    // Save current notes before switching day
+    const curRec = getDayRecord(currentDate);
+    curRec.notes = document.getElementById("inpNotes").value;
+    saveStore(store);
+
+    const d = parseLocalISO(currentDate);
     d.setDate(d.getDate() + deltaDays);
-    const iso = d.toISOString().slice(0, 10);
+    const iso = toLocalISO(d);
     if (iso >= START_DATE && iso <= END_DATE) {
       currentDate = iso;
       datePicker.value = iso;
       renderDayForm();
+    } else {
+      showToast(deltaDays < 0 ? "Prima data disponibile" : "Ultima data disponibile");
     }
   }
 
   document.getElementById("prevDayBtn").addEventListener("click", () => shiftDate(-1));
   document.getElementById("nextDayBtn").addEventListener("click", () => shiftDate(1));
   datePicker.addEventListener("change", (e) => {
-    if (e.target.value >= START_DATE && e.target.value <= END_DATE) {
+    if (e.target.value && e.target.value >= START_DATE && e.target.value <= END_DATE) {
+      const curRec = getDayRecord(currentDate);
+      curRec.notes = document.getElementById("inpNotes").value;
+      saveStore(store);
+
       currentDate = e.target.value;
       renderDayForm();
     }
@@ -808,7 +915,7 @@
 
     ALL_DATES.forEach(iso => {
       const r = store[iso] || {};
-      const dt = new Date(iso + "T00:00:00");
+      const dt = parseLocalISO(iso);
       const [y, m, d] = iso.split("-");
       const dataIt = `${d}/${m}/${y}`;
       const dayName = DAYS_IT[dt.getDay()];
